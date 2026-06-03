@@ -35,6 +35,10 @@ const User = sequelize.define('User', {
         type: DataTypes.ENUM('usuario', 'profesor', 'admin'),
         defaultValue: 'usuario',
     },
+    activo: {
+        type: DataTypes.BOOLEAN,
+        defaultValue: true,
+    },
 }, {
     tableName: 'users',
     timestamps: true,
