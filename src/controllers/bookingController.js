@@ -78,14 +78,23 @@ const createBooking = async (req, res) => {
 const updateBooking = async (req, res) => {
     try {
         const { estado, fecha, hora } = req.body;
-
         const booking = await Booking.findByPk(req.params.id);
         if (!booking) {
             return res.status(404).json({ message: 'Booking not found' });
         }
 
-        const teacher = await Teacher.findOne({ where: { user_id: req.userId, id: booking.teacher_id } });
-        if (!teacher && req.user.rol !== 'admin') {
+        if (req.user.rol === 'admin') {
+            await booking.update({ estado, fecha, hora });
+            return res.json({
+                message: 'Booking updated successfully',
+                booking,
+            });
+        }
+
+        const teacher = await Teacher.findOne({
+            where: { user_id: req.userId, id: booking.teacher_id },
+        });
+        if (!teacher) {
             return res.status(403).json({ message: 'Not authorized to update this booking' });
         }
 
@@ -107,7 +116,12 @@ const deleteBooking = async (req, res) => {
             return res.status(404).json({ message: 'Booking not found' });
         }
 
-        if (booking.student_id !== req.userId && req.user.rol !== 'admin') {
+        if (req.user.rol === 'admin') {
+            await booking.update({ estado: 'cancelada' });
+            return res.json({ message: 'Booking cancelled successfully' });
+        }
+
+        if (booking.student_id !== req.userId) {
             return res.status(403).json({ message: 'Not authorized to cancel this booking' });
         }
 
